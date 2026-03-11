@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PickOne · 픽원</title>
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #13131a;
+      --card: #1c1c28;
+      --border: #2e2e45;
+      --accent: #f0e040;
+      --accent2: #ff4fa3;
+      --accent3: #3df0c2;
+      --text: #f0f0f8;
+      --muted: #6b6b8a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans KR', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(240,224,64,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(240,224,64,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      padding: 0 20px 80px;
+    }
+
+    header {
+      padding: 40px 0 32px;
+      text-align: center;
+    }
+
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 64px;
+      letter-spacing: 4px;
+      line-height: 1;
+      color: var(--accent);
+      text-shadow: 0 0 40px rgba(240,224,64,0.4), 4px 4px 0 rgba(255,79,163,0.5);
+      display: inline-block;
+    }
+
+    .logo-sub {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 13px;
+      letter-spacing: 6px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent2);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 3px 10px;
+      border-radius: 2px;
+      margin-top: 10px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      color: var(--accent3);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .item-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      animation: slideIn 0.25s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .item-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 18px;
+      color: var(--accent);
+      width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .item-input {
+      flex: 1;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .item-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(240,224,64,0.1);
+    }
+
+    .item-input::placeholder { color: var(--muted); }
+
+    .btn-delete {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover {
+      border-color: var(--accent2);
+      color: var(--accent2);
+      background: rgba(255,79,163,0.1);
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1.5px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 32px;
+    }
+
+    .btn-add:hover {
+      border-color: var(--accent3);
+      color: var(--accent3);
+      background: rgba(61,240,194,0.05);
+    }
+
+    .btn-pick {
+      width: 100%;
+      padding: 18px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #0a0a0f;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 20px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-pick:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(240,224,64,0.4);
+    }
+
+    .btn-pick:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .item-count {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 20px;
+      min-height: 18px;
+    }
+
+    .item-count span { color: var(--accent); font-weight: 700; }
+
+    /* LOADING */
+    #screen-loading { text-align: center; padding: 40px 0; }
+
+    .loading-title {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 28px;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .loading-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 48px;
+    }
+
+    .slot-machine {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 24px;
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slot-machine::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 50px;
+      background: linear-gradient(to bottom, var(--card), transparent);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .slot-machine::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 50px;
+      background: linear-gradient(to top, var(--card), transparent);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .slot-highlight {
+      position: absolute;
+      top: 50%;
+      left: 0; right: 0;
+      transform: translateY(-50%);
+      height: 56px;
+      border-top: 2px solid var(--accent);
+      border-bottom: 2px solid var(--accent);
+      background: rgba(240,224,64,0.07);
+      z-index: 1;
+    }
+
+    .slot-track {
+      position: relative;
+      z-index: 3;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #slot-display {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 28px;
+      letter-spacing: 2px;
+      color: var(--text);
+      text-align: center;
+      transition: opacity 0.03s;
+    }
+
+    .loading-dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: bounce 0.8s ease infinite;
+    }
+
+    .dot:nth-child(2) { animation-delay: 0.15s; background: var(--accent2); }
+    .dot:nth-child(3) { animation-delay: 0.3s; background: var(--accent3); }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); opacity: 0.4; }
+      50% { transform: translateY(-8px); opacity: 1; }
+    }
+
+    /* RESULT */
+    #screen-result { text-align: center; padding: 20px 0; }
+
+    .result-eyebrow {
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--accent3);
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.5s ease 0.2s forwards;
+    }
+
+    .result-card {
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      padding: 48px 32px;
+      margin-bottom: 24px;
+      position: relative;
+      overflow: hidden;
+      opacity: 0;
+      animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s forwards;
+    }
+
+    .result-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(240,224,64,0.12) 0%, transparent 60%);
+    }
+
+    .result-emoji { font-size: 56px; margin-bottom: 16px; display: block; }
+
+    .result-text {
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 42px;
+      letter-spacing: 3px;
+      color: var(--accent);
+      text-shadow: 0 0 30px rgba(240,224,64,0.5);
+      line-height: 1.1;
+      word-break: keep-all;
+    }
+
+    .confetti-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    .confetti-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      opacity: 0;
+      animation: confettiFly 0.5s ease forwards;
+    }
+
+    .confetti-dot:nth-child(1) { background: var(--accent); animation-delay: 0.7s; }
+    .confetti-dot:nth-child(2) { background: var(--accent2); animation-delay: 0.8s; }
+    .confetti-dot:nth-child(3) { background: var(--accent3); animation-delay: 0.75s; }
+    .confetti-dot:nth-child(4) { background: var(--accent); animation-delay: 0.85s; }
+    .confetti-dot:nth-child(5) { background: var(--accent2); animation-delay: 0.9s; }
+
+    @keyframes confettiFly {
+      from { opacity: 0; transform: translateY(10px) scale(0); }
+      to { opacity: 1; transform: translateY(-8px) scale(1); }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.7); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      animation: fadeUp 0.5s ease 0.8s forwards;
+    }
+
+    .btn-share {
+      width: 100%;
+      padding: 16px;
+      border-radius: 12px;
+      border: none;
+      background: #FEE500;
+      color: #3A1D1D;
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 16px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-share:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(254,229,0,0.4);
+    }
+
+    .btn-retry {
+      width: 100%;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-family: 'Black Han Sans', sans-serif;
+      font-size: 16px;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-retry:hover { border-color: var(--accent3); color: var(--accent3); }
+
+    .btn-reset {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1.5px dashed var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-reset:hover { color: var(--text); border-color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--card);
+      border: 1.5px solid var(--accent3);
+      color: var(--accent3);
+      padding: 12px 24px;
+      border-radius: 100px;
+      font-size: 13px;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 100;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0; right: 0;
+      text-align: center;
+      padding: 14px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+  <header>
+    <div class="logo">PickOne</div>
+    <div class="logo-sub">픽원</div>
+    <div class="badge">결정장애 해결사</div>
+  </header>
+
+  <!-- SCREEN 1: INPUT -->
+  <div id="screen-input" class="screen active">
+    <div class="section-label">항목 입력</div>
+    <div class="items-list" id="items-list"></div>
+    <button class="btn-add" id="btn-add">＋ &nbsp;항목 추가하기</button>
+    <div class="item-count" id="item-count"></div>
+    <button class="btn-pick" id="btn-pick" disabled>🎯 &nbsp;픽원 시작!</button>
+  </div>
+
+  <!-- SCREEN 2: LOADING -->
+  <div id="screen-loading" class="screen">
+    <div class="loading-title">고르는 중이에요~</div>
+    <div class="loading-sub">잠깐만요, 최선의 선택을 찾고 있어요</div>
+    <div class="slot-machine">
+      <div class="slot-highlight"></div>
+      <div class="slot-track">
+        <div id="slot-display">?</div>
+      </div>
+    </div>
+    <div class="loading-dots">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: RESULT -->
+  <div id="screen-result" class="screen">
+    <div class="result-eyebrow">✦ 픽원의 선택 ✦</div>
+    <div class="result-card">
+      <span class="result-emoji" id="result-emoji">🎯</span>
+      <div class="result-text" id="result-text"></div>
+      <div class="confetti-row">
+        <div class="confetti-dot"></div>
+        <div class="confetti-dot"></div>
+        <div class="confetti-dot"></div>
+        <div class="confetti-dot"></div>
+        <div class="confetti-dot"></div>
+      </div>
+    </div>
+    <div class="result-actions">
+      <button class="btn-share" id="btn-share">💛 &nbsp;카카오톡으로 공유하기</button>
+      <button class="btn-retry" id="btn-retry">🔄 &nbsp;다시 뽑기</button>
+      <button class="btn-reset" id="btn-reset">처음부터 다시하기</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>PickOne · 픽원 — 결정장애 해결사</footer>
+
+<script>
+  let items = ['', ''];
+  let pickedResult = '';
+  const emojis = ['🎯','🎲','🎮','🌟','⚡','🔥','💫','🎪','🎨','✨','🍀','🎁'];
+
+  function renderItems() {
+    const list = document.getElementById('items-list');
+    list.innerHTML = '';
+    items.forEach((val, i) => {
+      const row = document.createElement('div');
+      row.className = 'item-row';
+      row.innerHTML = `
+        <span class="item-number">${i + 1}</span>
+        <input class="item-input" type="text" placeholder="예) 피씨방, 카페, 산책..." value="${val}" data-index="${i}" maxlength="20" />
+        ${items.length > 2
+          ? `<button class="btn-delete" data-index="${i}">✕</button>`
+          : '<div style="width:36px;flex-shrink:0"></div>'}
+      `;
+      list.appendChild(row);
+    });
+
+    list.querySelectorAll('.item-input').forEach(input => {
+      input.addEventListener('input', e => {
+        items[+e.target.dataset.index] = e.target.value;
+        updateUI();
+      });
+    });
+
+    list.querySelectorAll('.btn-delete').forEach(btn => {
+      btn.addEventListener('click', e => {
+        items.splice(+e.currentTarget.dataset.index, 1);
+        renderItems();
+      });
+    });
+
+    updateUI();
+  }
+
+  function updateUI() {
+    const filled = items.filter(v => v.trim()).length;
+    const countEl = document.getElementById('item-count');
+    countEl.innerHTML = filled > 0 ? `<span>${filled}</span>개 항목 입력됨` : '';
+    document.getElementById('btn-pick').disabled = filled < 2;
+  }
+
+  document.getElementById('btn-add').addEventListener('click', () => {
+    if (items.length >= 10) { showToast('최대 10개까지 가능해요! 😅'); return; }
+    items.push('');
+    renderItems();
+    setTimeout(() => {
+      const inputs = document.querySelectorAll('.item-input');
+      inputs[inputs.length - 1].focus();
+    }, 50);
+  });
+
+  document.getElementById('btn-pick').addEventListener('click', () => {
+    const filled = items.filter(v => v.trim());
+    if (filled.length < 2) return;
+    showScreen('screen-loading');
+    startSlot(filled);
+  });
+
+  function startSlot(filled) {
+    const display = document.getElementById('slot-display');
+    let count = 0;
+    const maxCount = 28;
+
+    function tick() {
+      const item = filled[Math.floor(Math.random() * filled.length)];
+      display.style.opacity = '0';
+      setTimeout(() => {
+        display.textContent = item;
+        display.style.opacity = '1';
+      }, 25);
+      count++;
+      if (count < maxCount) {
+        const speed = 60 + (count / maxCount) * 220;
+        setTimeout(tick, speed);
+      } else {
+        pickedResult = filled[Math.floor(Math.random() * filled.length)];
+        setTimeout(() => {
+          display.textContent = pickedResult;
+          setTimeout(showResult, 700);
+        }, 200);
+      }
+    }
+    tick();
+  }
+
+  function showResult() {
+    document.getElementById('result-text').textContent = pickedResult;
+    document.getElementById('result-emoji').textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    showScreen('screen-result');
+  }
+
+  document.getElementById('btn-retry').addEventListener('click', () => {
+    const filled = items.filter(v => v.trim());
+    showScreen('screen-loading');
+    startSlot(filled);
+  });
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    items = ['', ''];
+    renderItems();
+    showScreen('screen-input');
+  });
+
+  document.getElementById('btn-share').addEventListener('click', () => {
+    const text = `🎯 PickOne(픽원)이 골라줬어요!\n\n오늘의 선택 → "${pickedResult}"\n\n나도 결정장애 해결하기 👉 https://pickone.kr`;
+    if (navigator.share) {
+      navigator.share({ text });
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => showToast('📋 공유 내용이 복사됐어요!'));
+    }
+  });
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  renderItems();
+</script>
+</body>
+</html>
